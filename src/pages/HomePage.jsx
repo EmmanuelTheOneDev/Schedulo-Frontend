@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import Ticket from '../components/Ticket.jsx'
+import { useNavigate } from 'react-router-dom'
 
 export default function HomePage() {
   const [slug, setSlug] = useState('')
@@ -13,50 +12,27 @@ export default function HomePage() {
   }
 
   return (
-    <section className="hero">
-      <div className="hero__copy">
-        <h1 className="hero__title">
-          Book the slot. Skip the <span className="nowrap">back-and-forth</span>.
-        </h1>
-        <p className="lede">
-          Find a provider, pick a time that’s actually free, and get it confirmed on the spot.
-        </p>
+    <section className="home">
+      <span className="home__orb home__orb--mint" aria-hidden="true" />
+      <span className="home__orb home__orb--butter" aria-hidden="true" />
 
-        <form className="search" onSubmit={find}>
-          <label className="field">
-            <span className="field__label">Provider slug</span>
-            <div className="search__row">
-              <input
-                value={slug}
-                onChange={(event) => setSlug(event.target.value)}
-                placeholder="lagos-wellness"
-                autoComplete="off"
-              />
-              <button className="button" type="submit">
-                Find times
-              </button>
-            </div>
-          </label>
-        </form>
+      <h1 className="home__title">Find your provider.</h1>
+      <p className="lede">Enter the provider’s slug and pick a time that’s actually free.</p>
 
-        <p className="helper">
-          Run a service? <Link to="/provider">Set up your booking page</Link>.
-        </p>
-      </div>
-
-      <div className="hero__aside" aria-hidden="true">
-        <span className="clay-orb clay-orb--mint" />
-        <span className="clay-orb clay-orb--butter" />
-        <Ticket
-          bookingId="LAGOS-WELLNESS-8F3A"
-          serviceName="Deep tissue massage"
-          providerName="Lagos Wellness"
-          day="MONDAY"
-          startMinute={540}
-          endMinute={600}
-          customerName="Jordan Lee"
-        />
-      </div>
+      <form className="search-card" onSubmit={find}>
+        <label className="field">
+          <span className="field__label">Provider slug</span>
+          <input
+            value={slug}
+            onChange={(event) => setSlug(event.target.value)}
+            placeholder="lagos-wellness"
+            autoComplete="off"
+          />
+        </label>
+        <button className="button" type="submit">
+          Find times
+        </button>
+      </form>
     </section>
   )
 }

@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import TopBar from './components/TopBar.jsx'
 import HomePage from './pages/HomePage.jsx'
+import AboutPage from './pages/AboutPage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import BookPage from './pages/BookPage.jsx'
 import ConfirmationPage from './pages/ConfirmationPage.jsx'
@@ -19,10 +20,11 @@ export default function App() {
       <main className="app__main">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/book/:slug" element={<BookPage />} />
           <Route path="/confirmation" element={<ConfirmationPage />} />
-          <Route path="/provider" element={<ProviderPage />} />
+          <Route path="/dashboard" element={<ProviderPage />} />
           <Route
             path="*"
             element={

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
-import { DAY_ORDER, dayLabel, timeRange } from '../lib/time.js'
+import { DAY_ORDER, clock, dayLabel, timeRange } from '../lib/time.js'
 import Notice from '../components/Notice.jsx'
 
 export default function BookPage() {
@@ -10,6 +10,7 @@ export default function BookPage() {
   const [chunks, setChunks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [selectedDay, setSelectedDay] = useState(null)
   const [selected, setSelected] = useState(null)
 
   useEffect(() => {
@@ -17,6 +18,7 @@ export default function BookPage() {
     setLoading(true)
     setError(null)
     setSelected(null)
+    setSelectedDay(null)
     api
       .availability({ slug })
       .then((data) => {
@@ -42,16 +44,29 @@ export default function BookPage() {
     return DAY_ORDER.filter((day) => groups.has(day)).map((day) => [day, groups.get(day)])
   }, [chunks])
 
+  useEffect(() => {
+    if (byDay.length > 0 && !byDay.some(([day]) => day === selectedDay)) {
+      setSelectedDay(byDay[0][0])
+    }
+  }, [byDay, selectedDay])
+
+  const dayChunks = byDay.find(([day]) => day === selectedDay)?.[1] ?? []
+
   return (
     <section className="page">
       <p className="crumb">
         <Link to="/">Find a provider</Link> / <span>{slug}</span>
       </p>
-      <h1 className="page__title">Pick a time with {slug}</h1>
-      <p className="lede">Open slots are generated from the provider’s working hours and existing bookings.</p>
+      <header className="book-head">
+        <h1 className="page__title">Book with {slug}</h1>
+        <p className="lede">Pick a day, choose a time, add your details.</p>
+      </header>
 
       <div className="booking">
-        <div className="booking__slots">
+        <section className="booking-panel card">
+          <h2 className="card__title">
+            <span className="step">1</span> Pick a time
+          </h2>
           <Notice>{error}</Notice>
           {loading && <p className="helper">Loading available times…</p>}
           {!loading && !error && chunks.length === 0 && (
@@ -60,10 +75,26 @@ export default function BookPage() {
               <p className="helper">The provider may have no working hours set, or every slot is booked.</p>
             </div>
           )}
-          {byDay.map(([day, dayChunks]) => (
-            <section key={day} className="daygroup">
-              <h2 className="daygroup__title">{dayLabel(day)}</h2>
-              <div className="chips">
+
+          {byDay.length > 0 && (
+            <>
+              <div className="dayrail" role="tablist" aria-label="Days with open slots">
+                {byDay.map(([day, daySlots]) => (
+                  <button
+                    key={day}
+                    type="button"
+                    role="tab"
+                    aria-selected={day === selectedDay}
+                    className={day === selectedDay ? 'daytab daytab--active' : 'daytab'}
+                    onClick={() => setSelectedDay(day)}
+                  >
+                    <span className="daytab__name">{dayLabel(day).slice(0, 3)}</span>
+                    <span className="daytab__count">{daySlots.length}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="timegrid">
                 {dayChunks.map((chunk) => {
                   const isSelected =
                     selected?.day === chunk.day &&
@@ -73,18 +104,19 @@ export default function BookPage() {
                     <button
                       key={`${chunk.day}-${chunk.startMinute}`}
                       type="button"
-                      className={isSelected ? 'chip chip--selected' : 'chip'}
+                      className={isSelected ? 'slot slot--selected' : 'slot'}
                       aria-pressed={isSelected}
                       onClick={() => setSelected(chunk)}
                     >
-                      {timeRange(chunk.startMinute, chunk.endMinute)}
+                      <span className="slot__start">{clock(chunk.startMinute)}</span>
+                      <span className="slot__end">to {clock(chunk.endMinute)}</span>
                     </button>
                   )
                 })}
               </div>
-            </section>
-          ))}
-        </div>
+            </>
+          )}
+        </section>
 
         <BookingForm slug={slug} selected={selected} onBooked={(state) => navigate('/confirmation', { state })} />
       </div>
@@ -132,39 +164,43 @@ function BookingForm({ slug, selected, onBooked }) {
   }
 
   return (
-    <form className="card form booking__form" onSubmit={submit}>
-      <h2 className="card__title">Your details</h2>
-      <Notice>{error}</Notice>
-      <div className="selected-slot">
-        {selected ? (
-          <>
-            <span className="selected-slot__label">Selected</span>
-            <span>
-              {dayLabel(selected.day)}, {timeRange(selected.startMinute, selected.endMinute)}
-            </span>
-          </>
-        ) : (
-          <span className="helper">No time selected yet.</span>
-        )}
+    <aside className="booking-summary card">
+      <h2 className="card__title">
+        <span className="step">2</span> Your details
+      </h2>
+
+      <div className="summary-slip">
+        <div className="summary-row">
+          <span>Day</span>
+          <strong>{selected ? dayLabel(selected.day) : 'Not picked'}</strong>
+        </div>
+        <div className="summary-row">
+          <span>Time</span>
+          <strong>{selected ? timeRange(selected.startMinute, selected.endMinute) : 'Not picked'}</strong>
+        </div>
       </div>
-      <label className="field">
-        <span className="field__label">Your name</span>
-        <input name="name" value={form.name} onChange={change} required />
-      </label>
-      <label className="field">
-        <span className="field__label">What is this visit about?</span>
-        <textarea
-          name="description"
-          rows={3}
-          value={form.description}
-          onChange={change}
-          placeholder="First visit, lower back pain…"
-          required
-        />
-      </label>
-      <button className="button" type="submit" disabled={busy || !selected}>
-        {busy ? 'Booking…' : 'Confirm booking'}
-      </button>
-    </form>
+
+      <form className="form" onSubmit={submit}>
+        <Notice>{error}</Notice>
+        <label className="field">
+          <span className="field__label">Your name</span>
+          <input name="name" value={form.name} onChange={change} required />
+        </label>
+        <label className="field">
+          <span className="field__label">What is this visit about?</span>
+          <textarea
+            name="description"
+            rows={3}
+            value={form.description}
+            onChange={change}
+            placeholder="First visit, lower back pain…"
+            required
+          />
+        </label>
+        <button className="button" type="submit" disabled={busy || !selected}>
+          {busy ? 'Booking…' : 'Confirm booking'}
+        </button>
+      </form>
+    </aside>
   )
 }

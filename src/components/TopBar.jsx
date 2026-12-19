@@ -17,16 +17,14 @@ export default function TopBar() {
         Schedulo<span className="wordmark__dot">.</span>
       </Link>
       <nav className="topbar__nav" aria-label="Main">
-        <NavLink to="/" end>
-          Find a provider
-        </NavLink>
-        <NavLink to="/provider">For providers</NavLink>
+        <NavLink to="/about">About us</NavLink>
+        {session && <NavLink to="/dashboard">Dashboard</NavLink>}
         {session ? (
           <button type="button" className="linklike" onClick={signOut}>
             Sign out ({session.fullName?.split(' ')[0]})
           </button>
         ) : (
-          <NavLink to="/auth">Sign in</NavLink>
+          <NavLink to="/auth">Sign in / Sign up</NavLink>
         )}
       </nav>
     </header>

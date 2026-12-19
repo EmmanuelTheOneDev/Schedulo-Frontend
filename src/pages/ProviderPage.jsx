@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import { readSession } from '../session.js'
-import { toMinutes } from '../lib/time.js'
+import { DAY_ORDER, clock, dayLabel, timeRange } from '../lib/time.js'
 import Notice from '../components/Notice.jsx'
 
 export default function ProviderPage() {
@@ -11,8 +11,8 @@ export default function ProviderPage() {
   if (!session) {
     return (
       <section className="page page--narrow">
-        <h1 className="page__title">Your booking page</h1>
-        <p className="lede">Sign in first, then you can publish and manage your service here.</p>
+        <h1 className="page__title">Your dashboard</h1>
+        <p className="lede">Sign in first, then you can manage your service and see your appointments.</p>
         <Link className="button" to="/auth">
           Sign in or create an account
         </Link>
@@ -20,15 +20,122 @@ export default function ProviderPage() {
     )
   }
 
-  const userId = session.userId
+  return <Dashboard userId={session.userId} fullName={session.fullName} />
+}
+
+function Dashboard({ userId, fullName }) {
+  const [details, setDetails] = useState(null)
+  const [bookings, setBookings] = useState([])
+  const [state, setState] = useState('loading') // loading | ready | missing
+  const [error, setError] = useState(null)
+
+  const load = useCallback(async () => {
+    setError(null)
+    try {
+      const [providerDetails, providerBookings] = await Promise.all([
+        api.providerDetails(userId),
+        api.providerBookings(userId),
+      ])
+      setDetails(providerDetails)
+      setBookings(providerBookings ?? [])
+      setState('ready')
+    } catch (err) {
+      if (/does not exist/i.test(err.message)) {
+        setState('missing')
+      } else {
+        setError(err.message)
+        setState('ready')
+      }
+    }
+  }, [userId])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  if (state === 'loading') {
+    return (
+      <section className="page page--narrow">
+        <h1 className="page__title">Your dashboard</h1>
+        <p className="helper">Loading…</p>
+      </section>
+    )
+  }
+
+  if (state === 'missing') {
+    return (
+      <section className="page page--narrow">
+        <h1 className="page__title">Your dashboard</h1>
+        <p className="lede">Hi {fullName.split(' ')[0]} - publish your service to get a booking page.</p>
+        <CreateServiceCard userId={userId} onCreated={load} />
+      </section>
+    )
+  }
+
+  const grouped = DAY_ORDER.map((day) => [day, bookings.filter((booking) => booking.day === day)]).filter(
+    ([, dayBookings]) => dayBookings.length > 0,
+  )
 
   return (
     <section className="page page--narrow">
-      <h1 className="page__title">Your booking page</h1>
-      <p className="lede">Signed in as {session.fullName}. Published details go live immediately.</p>
+      <header className="dash-head">
+        <div>
+          <h1 className="page__title">{details?.businessName}</h1>
+          <p className="lede">
+            {details?.serviceName} · {details?.chunkDuration} min slots
+            {details?.pricePerChunk != null ? ` · ${details.pricePerChunk} per slot` : ''}
+          </p>
+        </div>
+        {details?.slug && (
+          <Link className="button button--small" to={`/book/${details.slug}`}>
+            Open booking page
+          </Link>
+        )}
+      </header>
 
-      <CreateServiceCard userId={userId} />
+      <div className="dash-stats">
+        <div className="stat">
+          <span className="stat__value">{bookings.length}</span>
+          <span className="stat__label">confirmed appointments</span>
+        </div>
+        <div className="stat">
+          <span className="stat__value">{grouped.length}</span>
+          <span className="stat__label">days with bookings</span>
+        </div>
+        {details?.slug && (
+          <div className="stat stat--wide">
+            <span className="stat__label">Booking link</span>
+            <code className="stat__slug">{details.slug}</code>
+          </div>
+        )}
+      </div>
 
+      <Notice>{error}</Notice>
+
+      <h2 className="dash-title">This week</h2>
+      <div className="card week-card">
+        {grouped.length === 0 && <p className="helper">No appointments yet - they’ll show up here when someone books.</p>}
+        {grouped.map(([day, dayBookings]) => (
+          <section className="weekday" key={day}>
+            <h3 className="weekday__name">{dayLabel(day)}</h3>
+            <ul className="appointment-list">
+              {dayBookings.map((booking) => (
+                <li className="appointment" key={booking.bookingId}>
+                  <span className="appointment__time">
+                    {clock(booking.startMinute)} – {clock(booking.endMinute)}
+                  </span>
+                  <div className="appointment__body">
+                    <strong>{booking.customerName}</strong>
+                    {booking.description && <span className="appointment__note">{booking.description}</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <h2 className="dash-title">Settings</h2>
       <div className="stack">
         <UpdateCard
           title="Working hours"
@@ -38,50 +145,71 @@ export default function ProviderPage() {
             { name: 'to', label: 'Closes', type: 'time', defaultValue: '17:00' },
           ]}
           submitLabel="Save hours"
-          onSubmit={(values) =>
-            api.updateWorkingTime({
+          onSubmit={async (values) => {
+            const result = await api.updateWorkingTime({
               userId,
               rangeStartMinute: toMinutes(values.from),
               rangeEndMinute: toMinutes(values.to),
             })
-          }
+            await load()
+            return result
+          }}
         />
         <UpdateCard
           title="Slot length"
           hint="How long each appointment runs, in minutes."
           fields={[{ name: 'durationInMinutes', label: 'Minutes per slot', type: 'number', defaultValue: 30 }]}
           submitLabel="Save slot length"
-          onSubmit={(values) =>
-            api.updateTimeChunk({ userId, durationInMinutes: Number(values.durationInMinutes) })
-          }
+          onSubmit={async (values) => {
+            const result = await api.updateTimeChunk({ userId, durationInMinutes: Number(values.durationInMinutes) })
+            await load()
+            return result
+          }}
         />
         <UpdateCard
           title="Price per slot"
           fields={[{ name: 'price', label: 'Price', type: 'number', step: '0.01', defaultValue: '0' }]}
           submitLabel="Save price"
-          onSubmit={(values) => api.updatePrice({ userId, price: values.price })}
+          onSubmit={async (values) => {
+            const result = await api.updatePrice({ userId, price: values.price })
+            await load()
+            return result
+          }}
         />
         <UpdateCard
           title="Service name"
           fields={[{ name: 'serviceName', label: 'Service name', type: 'text', defaultValue: '' }]}
           submitLabel="Save service name"
-          onSubmit={(values) => api.updateServiceName({ userId, serviceName: values.serviceName })}
+          onSubmit={async (values) => {
+            const result = await api.updateServiceName({ userId, serviceName: values.serviceName })
+            await load()
+            return result
+          }}
         />
         <UpdateCard
           title="Business name"
           hint="Changing this regenerates your public slug."
           fields={[{ name: 'businessName', label: 'Business name', type: 'text', defaultValue: '' }]}
           submitLabel="Save business name"
-          onSubmit={(values) => api.updateBusinessName({ userId, businessName: values.businessName })}
+          onSubmit={async (values) => {
+            const result = await api.updateBusinessName({ userId, businessName: values.businessName })
+            await load()
+            return result
+          }}
         />
       </div>
     </section>
   )
 }
 
-function CreateServiceCard({ userId }) {
+function toMinutes(timeValue) {
+  if (!timeValue) return 0
+  const [hours, minutes] = timeValue.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+function CreateServiceCard({ userId, onCreated }) {
   const storageKey = `schedulo.slug.${userId}`
-  const [createdSlug, setCreatedSlug] = useState(() => localStorage.getItem(storageKey))
   const [form, setForm] = useState({
     businessName: '',
     serviceName: '',
@@ -112,7 +240,7 @@ function CreateServiceCard({ userId }) {
         rangeEndMinute: toMinutes(form.to),
       })
       localStorage.setItem(storageKey, result.slug)
-      setCreatedSlug(result.slug)
+      await onCreated?.()
     } catch (err) {
       setError(err.message)
     } finally {
@@ -120,25 +248,10 @@ function CreateServiceCard({ userId }) {
     }
   }
 
-  if (createdSlug) {
-    return (
-      <div className="card created">
-        <h2 className="card__title">Your booking link is live</h2>
-        <p className="helper">Share this slug with customers:</p>
-        <code className="created__slug">{createdSlug}</code>
-        <Link className="button button--small" to={`/book/${createdSlug}`}>
-          Open your booking page
-        </Link>
-      </div>
-    )
-  }
-
   return (
     <form className="card form" onSubmit={submit}>
       <h2 className="card__title">Publish your service</h2>
-      <p className="helper">
-        One service per account in this backend. You can change the details below afterwards.
-      </p>
+      <p className="helper">One service per account in this backend. You can change the details afterwards.</p>
       <Notice>{error}</Notice>
       <label className="field">
         <span className="field__label">Business name</span>
@@ -151,14 +264,7 @@ function CreateServiceCard({ userId }) {
       <div className="fieldrow">
         <label className="field">
           <span className="field__label">Minutes per slot</span>
-          <input
-            name="durationInMinutes"
-            type="number"
-            min="1"
-            value={form.durationInMinutes}
-            onChange={change}
-            required
-          />
+          <input name="durationInMinutes" type="number" min="1" value={form.durationInMinutes} onChange={change} required />
         </label>
         <label className="field">
           <span className="field__label">Price</span>

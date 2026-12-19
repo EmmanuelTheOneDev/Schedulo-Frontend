@@ -4,6 +4,17 @@ import { api } from '../api.js'
 import { saveSession } from '../session.js'
 import Notice from '../components/Notice.jsx'
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+// Shared email check: format is validated on both auth forms, and the
+// registration form also asks for the same address twice.
+function emailProblem(email) {
+  const value = email.trim()
+  if (!value) return 'Email is required.'
+  if (!EMAIL_PATTERN.test(value)) return 'That email doesn’t look right - check it for typos.'
+  return null
+}
+
 export default function AuthPage() {
   const [mode, setMode] = useState('login')
   const navigate = useNavigate()
@@ -34,14 +45,14 @@ export default function AuthPage() {
           className={mode === 'register' ? 'tab tab--active' : 'tab'}
           onClick={() => setMode('register')}
         >
-          Create account
+          Sign up
         </button>
       </div>
 
       {mode === 'login' ? (
-        <LoginForm onDone={() => navigate('/provider')} />
+        <LoginForm onDone={() => navigate('/dashboard')} />
       ) : (
-        <RegisterForm onDone={() => navigate('/provider')} />
+        <RegisterForm onDone={() => navigate('/dashboard')} />
       )}
     </section>
   )
@@ -58,10 +69,15 @@ function LoginForm({ onDone }) {
 
   async function submit(event) {
     event.preventDefault()
+    const problem = emailProblem(form.email)
+    if (problem) {
+      setError(problem)
+      return
+    }
     setBusy(true)
     setError(null)
     try {
-      const user = await api.login(form)
+      const user = await api.login({ email: form.email.trim(), password: form.password })
       saveSession({ userId: user.userId, fullName: user.fullName })
       onDone()
     } catch (err) {
@@ -72,7 +88,7 @@ function LoginForm({ onDone }) {
   }
 
   return (
-    <form className="card form" onSubmit={submit}>
+    <form className="card form" onSubmit={submit} noValidate>
       <Notice>{error}</Notice>
       <label className="field">
         <span className="field__label">Email</span>
@@ -90,7 +106,7 @@ function LoginForm({ onDone }) {
 }
 
 function RegisterForm({ onDone }) {
-  const [form, setForm] = useState({ fullName: '', email: '', phoneNumber: '', password: '' })
+  const [form, setForm] = useState({ fullName: '', email: '', confirmEmail: '', phoneNumber: '', password: '' })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
@@ -100,10 +116,24 @@ function RegisterForm({ onDone }) {
 
   async function submit(event) {
     event.preventDefault()
+    const problem = emailProblem(form.email)
+    if (problem) {
+      setError(problem)
+      return
+    }
+    if (form.email.trim().toLowerCase() !== form.confirmEmail.trim().toLowerCase()) {
+      setError('The two email addresses don’t match.')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
-      const user = await api.register(form)
+      const user = await api.register({
+        fullName: form.fullName,
+        email: form.email.trim(),
+        phoneNumber: form.phoneNumber,
+        password: form.password,
+      })
       saveSession({ userId: user.userId, fullName: user.fullName })
       onDone()
     } catch (err) {
@@ -114,7 +144,7 @@ function RegisterForm({ onDone }) {
   }
 
   return (
-    <form className="card form" onSubmit={submit}>
+    <form className="card form" onSubmit={submit} noValidate>
       <Notice>{error}</Notice>
       <label className="field">
         <span className="field__label">Full name</span>
@@ -123,6 +153,18 @@ function RegisterForm({ onDone }) {
       <label className="field">
         <span className="field__label">Email</span>
         <input name="email" type="email" value={form.email} onChange={change} required />
+      </label>
+      <label className="field">
+        <span className="field__label">Confirm email</span>
+        <input
+          name="confirmEmail"
+          type="email"
+          value={form.confirmEmail}
+          onChange={change}
+          placeholder="Type it again"
+          required
+        />
+        <span className="field__hint">Booking notifications go to this address - make sure it’s correct.</span>
       </label>
       <label className="field">
         <span className="field__label">Phone number</span>
