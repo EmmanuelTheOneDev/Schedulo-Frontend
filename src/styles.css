@@ -1278,3 +1278,718 @@ textarea::placeholder {
     flex-direction: column;
   }
 }
+
+/* ============================================================
+   Responsive fit: keep every page inside the viewport
+   ============================================================ */
+
+/* Token used by the numbered step badges in the booking flow. */
+:root {
+  --accent-soft: #e9e2ff;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+/* 100dvh avoids the cut-off bottom edge on mobile browsers with dynamic toolbars. */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Respect notched/rounded display edges without weakening the clay padding. */
+.app__main,
+.topbar,
+.footer {
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
+}
+
+.topbar {
+  padding-top: max(22px, env(safe-area-inset-top));
+}
+
+.footer {
+  padding-bottom: max(30px, env(safe-area-inset-bottom));
+}
+
+/* Grid and flex children must be allowed to shrink below their content width. */
+.field,
+.fieldrow > *,
+.search-card .field,
+.booking-panel,
+.booking-summary,
+.appointment__body,
+.stat,
+.summary-row strong {
+  min-width: 0;
+}
+
+.fieldrow {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hero {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+.booking {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+}
+
+.ticket__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.timegrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+}
+
+/* Long provider slugs, names and booking references wrap instead of widening the page. */
+.page__title,
+.home__title,
+.card__title,
+.ticket__service,
+.ticket__provider,
+.crumb,
+.lede,
+.notice,
+.ticket__grid dd,
+.ticket__id,
+.stat__slug,
+.appointment__body,
+.summary-row strong {
+  overflow-wrap: anywhere;
+}
+
+.button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.appointment {
+  align-items: flex-start;
+}
+
+/* Only stick the booking summary when the viewport is tall enough to show it whole. */
+@media (min-width: 961px) and (max-height: 719px) {
+  .booking-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero,
+  .booking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .app__main,
+  .topbar,
+  .footer {
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: max(18px, env(safe-area-inset-right));
+  }
+
+  .topbar {
+    padding-top: max(16px, env(safe-area-inset-top));
+    gap: 12px;
+  }
+
+  .topbar__nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    row-gap: 6px;
+  }
+
+  .footer {
+    padding-bottom: max(26px, env(safe-area-inset-bottom));
+  }
+
+  .fieldrow,
+  .ticket__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat {
+    min-width: 0;
+    flex: 1 1 130px;
+  }
+
+  .stat--wide {
+    flex: 1 1 100%;
+  }
+
+  .appointment {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .appointment__time {
+    flex: 0 0 auto;
+  }
+
+  .card,
+  .ticket__panel,
+  .ticket__stub {
+    padding: 20px;
+  }
+
+  .dayrail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  }
+
+  .daytab {
+    min-width: 0;
+  }
+
+  .home__orb--mint {
+    right: -12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar__nav {
+    gap: 10px;
+    font-size: 0.8rem;
+    padding: 7px 12px;
+  }
+
+  .wordmark {
+    font-size: 1.35rem;
+  }
+
+  .home {
+    padding-top: 40px;
+  }
+
+  .search-card {
+    padding: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .button {
+    padding: 12px 16px;
+  }
+
+  .page__title {
+    font-size: 1.8rem;
+  }
+}
+
+/* ============================================================
+   AI intake chat: claymorphism + springy pop on every message
+   ============================================================ */
+
+/* Entry banner on the booking page. */
+.ai-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  background: linear-gradient(145deg, var(--surface-high), #efe8ff);
+}
+
+.ai-entry__copy {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ai-entry__orb {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9), transparent 45%),
+    var(--mint);
+  box-shadow: var(--clay-sm);
+  animation: bob 6s ease-in-out infinite;
+}
+
+.ai-entry__title {
+  font-size: 1.1rem;
+}
+
+.ai-entry__hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Every dropped clay message springs into place in sequence. */
+@keyframes clay-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.86);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.04);
+  }
+  78% {
+    transform: translateY(2px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ai-msg--pop,
+.ai-pop {
+  animation: clay-pop 480ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: var(--pop-delay, 0ms);
+}
+
+.ai-panel {
+  margin-top: 28px;
+  background: var(--surface-high);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ai-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ai-head__copy {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+/* CSS-only clay buddy whose mood reacts to the conversation. */
+.ai-buddy {
+  position: relative;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.9), transparent 42%),
+    radial-gradient(circle at 76% 80%, rgba(58, 51, 88, 0.12), transparent 50%),
+    #b9a8f7;
+  box-shadow: var(--clay-sm);
+}
+
+.ai-buddy--curious {
+  transform: rotate(-6deg);
+}
+
+.ai-buddy--happy {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.9), transparent 42%),
+    var(--mint);
+  animation: bob 3s ease-in-out infinite;
+}
+
+.ai-buddy__eye {
+  position: absolute;
+  top: 25px;
+  width: 6px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.ai-buddy__eye--left {
+  left: 20px;
+}
+
+.ai-buddy__eye--right {
+  right: 20px;
+}
+
+.ai-buddy__smile {
+  position: absolute;
+  left: 24px;
+  bottom: 17px;
+  width: 16px;
+  height: 8px;
+  border: 2px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  transition: transform 200ms ease;
+}
+
+.ai-buddy--happy .ai-buddy__smile {
+  transform: scale(1.2, 1.4);
+}
+
+.ai-buddy--thinking .ai-buddy__eye {
+  animation: clay-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes clay-blink {
+  0%,
+  80%,
+  100% {
+    transform: scaleY(1);
+  }
+  90% {
+    transform: scaleY(0.2);
+  }
+}
+
+/* Question meter with an inset clay groove. */
+.ai-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ai-progress__label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ai-progress__track {
+  flex: 1 1 180px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: #e8e2f6;
+  box-shadow: var(--clay-inset);
+  overflow: hidden;
+}
+
+.ai-progress__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--mint), var(--accent));
+  transition: width 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* Chat thread: bubbles drop in and pop, never pushing the layout sideways. */
+.ai-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 420px;
+  min-height: 160px;
+  overflow-y: auto;
+  padding: 6px 6px 12px;
+  scrollbar-color: #cfc6e8 transparent;
+  scrollbar-width: thin;
+}
+
+.ai-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(82%, 540px);
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--clay-sm);
+}
+
+.ai-msg--assistant {
+  align-self: flex-start;
+  background: var(--surface);
+  border-bottom-left-radius: 10px;
+}
+
+.ai-msg--user {
+  align-self: flex-end;
+  background: linear-gradient(145deg, #7d5ffb, #5f3fe8);
+  color: #fff;
+  border-bottom-right-radius: 10px;
+  box-shadow:
+    var(--clay-sm),
+    inset 2px 2px 3px rgba(255, 255, 255, 0.35),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.16);
+}
+
+.ai-msg__orb {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-deep);
+  background: #e2f7ee;
+  box-shadow: 4px 4px 9px rgba(128, 116, 176, 0.22), -4px -4px 9px rgba(255, 255, 255, 0.9);
+}
+
+.ai-msg__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ai-msg__meta {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.ai-msg__text {
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Typing indicator: three clay beads bouncing in succession. */
+.ai-typing {
+  align-self: flex-start;
+  align-items: center;
+  padding: 10px 18px 10px 12px;
+}
+
+.ai-typing__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ai-typing__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 2px 2px 5px rgba(128, 116, 176, 0.35), -2px -2px 5px rgba(255, 255, 255, 0.9);
+  animation: clay-dot 1s ease-in-out infinite;
+}
+
+.ai-typing__dot:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.ai-typing__dot:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+@keyframes clay-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-7px) scale(1.15);
+  }
+}
+
+/* Brief chips and real alternative slots pop in as they appear. */
+.ai-brief,
+.ai-slots {
+  background: #efeaf9;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--clay-inset);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ai-brief__label,
+.ai-slots__label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ai-brief__chips,
+.ai-slots__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-brief__chip,
+.ai-slot {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--clay-sm);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.ai-slot {
+  border: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.ai-slot:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.ai-slot:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Proposed real slot: mint clay tile with a confirming badge. */
+.ai-proposal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #e2f7ee;
+  color: #1c6b4e;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--clay-sm);
+  padding: 16px 18px;
+}
+
+.ai-proposal__badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  font-weight: 800;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9), transparent 45%),
+    var(--mint);
+  box-shadow: 4px 4px 10px rgba(128, 116, 176, 0.25), -4px -4px 10px rgba(255, 255, 255, 0.9);
+}
+
+.ai-proposal__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.ai-proposal__copy strong {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.ai-proposal__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+/* Inset clay composer that stays inside narrow viewports. */
+.ai-compose {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-compose--done {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.ai-compose input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 620px) {
+  .ai-panel {
+    padding: 20px;
+    gap: 14px;
+  }
+
+  .ai-head__copy {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .ai-entry {
+    padding: 20px;
+  }
+
+  .ai-thread {
+    max-height: 380px;
+  }
+
+  .ai-msg {
+    max-width: 94%;
+  }
+
+  .ai-proposal .button {
+    width: 100%;
+  }
+
+  .ai-compose .button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .ai-panel,
+  .ai-entry {
+    padding: 16px;
+  }
+
+  .ai-buddy {
+    width: 52px;
+    height: 52px;
+  }
+
+  .ai-buddy__eye {
+    top: 20px;
+  }
+
+  .ai-buddy__eye--left {
+    left: 16px;
+  }
+
+  .ai-buddy__eye--right {
+    right: 16px;
+  }
+
+  .ai-buddy__smile {
+    left: 19px;
+    bottom: 13px;
+  }
+}

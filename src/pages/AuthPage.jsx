@@ -154,29 +154,41 @@ function RegisterForm({ onDone }) {
         <span className="field__label">Email</span>
         <input name="email" type="email" value={form.email} onChange={change} required />
       </label>
-      <label className="field">
-        <span className="field__label">Confirm email</span>
+      <div className="field">
+        <label className="field__label" htmlFor="confirmEmail">
+          Confirm email
+        </label>
         <input
+          id="confirmEmail"
           name="confirmEmail"
           type="email"
           value={form.confirmEmail}
           onChange={change}
           placeholder="Type it again"
+          aria-describedby="confirmEmail-hint"
           required
         />
-        <span className="field__hint">Booking notifications go to this address - make sure it’s correct.</span>
-      </label>
-      <label className="field">
-        <span className="field__label">Phone number</span>
+        <span className="field__hint" id="confirmEmail-hint">
+          Booking notifications go to this address - make sure it’s correct.
+        </span>
+      </div>
+      <div className="field">
+        <label className="field__label" htmlFor="phoneNumber">
+          Phone number
+        </label>
         <input
+          id="phoneNumber"
           name="phoneNumber"
           value={form.phoneNumber}
           onChange={change}
           placeholder="+234 801 234 5678"
+          aria-describedby="phoneNumber-hint"
           required
         />
-        <span className="field__hint">Used for WhatsApp booking alerts.</span>
-      </label>
+        <span className="field__hint" id="phoneNumber-hint">
+          Used for WhatsApp booking alerts.
+        </span>
+      </div>
       <label className="field">
         <span className="field__label">Password</span>
         <input name="password" type="password" value={form.password} onChange={change} required />

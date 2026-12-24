@@ -249,7 +249,7 @@ function CreateServiceCard({ userId, onCreated }) {
   }
 
   return (
-    <form className="card form" onSubmit={submit}>
+    <form className="card form" onSubmit={submit} aria-label="Publish your service form">
       <h2 className="card__title">Publish your service</h2>
       <p className="helper">One service per account in this backend. You can change the details afterwards.</p>
       <Notice>{error}</Notice>
@@ -316,7 +316,7 @@ function UpdateCard({ title, hint, fields, submitLabel, onSubmit }) {
   }
 
   return (
-    <form className="card form form--compact" onSubmit={submit}>
+    <form className="card form form--compact" onSubmit={submit} aria-label={`${title} settings form`}>
       <h2 className="card__title">{title}</h2>
       {hint && <p className="helper">{hint}</p>}
       <Notice>{error}</Notice>

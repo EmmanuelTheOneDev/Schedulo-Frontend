@@ -50,6 +50,9 @@ export const api = {
   availability: (body) => request('/api/booking/availability', { method: 'POST', body }),
   bookMeeting: (body) => request('/api/booking/book-meeting', { method: 'POST', body }),
 
+  // AI intake is conversation-only; the customer confirms a real slot via bookMeeting.
+  intake: (body) => request('/api/ai/intake', { method: 'POST', body }),
+
   // Dashboard additions: provider settings and the provider's confirmed bookings.
   providerDetails: (userId) => request(`/api/userId/provider/${encodeURIComponent(userId)}`),
   providerBookings: (userId) => request(`/api/booking/provider/${encodeURIComponent(userId)}`),
