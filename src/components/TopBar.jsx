@@ -6,10 +6,14 @@ export default function TopBar() {
   const navigate = useNavigate()
   const session = readSession()
 
-  function signOut() {
+  async function signOut() {
     // ADDED for Google Sign-In: clear the HttpOnly session cookie on the backend,
     // then drop the display-only local session.
-    api.logout().catch(() => {})
+    try {
+      await api.logout()
+    } catch {
+      // Even if the API is unreachable, always clear the local display session.
+    }
     clearSession()
     navigate('/')
     window.location.reload()
