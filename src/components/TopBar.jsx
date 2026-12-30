@@ -1,4 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { api } from '../api.js'
 import { clearSession, readSession } from '../session.js'
 
 export default function TopBar() {
@@ -6,6 +7,9 @@ export default function TopBar() {
   const session = readSession()
 
   function signOut() {
+    // ADDED for Google Sign-In: clear the HttpOnly session cookie on the backend,
+    // then drop the display-only local session.
+    api.logout().catch(() => {})
     clearSession()
     navigate('/')
     window.location.reload()

@@ -7,6 +7,8 @@ async function request(path, { method = 'GET', body } = {}) {
   try {
     response = await fetch(`${BASE}${path}`, {
       method,
+      // ADDED for Google Sign-In: send the HttpOnly Schedulo session cookie on every request.
+      credentials: 'include',
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     })
@@ -39,6 +41,14 @@ async function request(path, { method = 'GET', body } = {}) {
 export const api = {
   register: (body) => request('/api/user/register', { method: 'POST', body }),
   login: (body) => request('/api/user/login', { method: 'POST', body }),
+
+  // ADDED for Google Sign-In, sessions, and password recovery.
+  googleSignIn: (body) => request('/api/auth/google', { method: 'POST', body }),
+  me: () => request('/api/auth/me'),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
+  setPassword: (body) => request('/api/auth/set-password', { method: 'POST', body }),
+  forgotPassword: (body) => request('/api/auth/forgot-password', { method: 'POST', body }),
+  resetPassword: (body) => request('/api/auth/reset-password', { method: 'POST', body }),
 
   createService: (body) => request('/api/userId/new-service-name', { method: 'POST', body }),
   updateBusinessName: (body) => request('/api/userId/business-name', { method: 'PUT', body }),

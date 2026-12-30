@@ -1,5 +1,5 @@
-// The backend has no token-based auth yet, so the signed-in user is kept
-// in localStorage: { userId, fullName }.
+// ADDED for Google Sign-In: the real session lives in an HttpOnly cookie managed
+// by the backend. localStorage keeps only display-only { userId, fullName }.
 const KEY = 'schedulo.session'
 
 export function readSession() {

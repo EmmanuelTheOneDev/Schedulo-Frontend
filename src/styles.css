@@ -467,6 +467,41 @@ textarea::placeholder {
   background: linear-gradient(145deg, #2fd977, #12a94c);
 }
 
+/* ---------- ADDED for Google Sign-In and password recovery ---------- */
+.button--google {
+  width: 100%;
+  background: #fff;
+  color: #1f1d2b;
+  border: 1px solid rgba(31, 29, 43, 0.12);
+}
+
+.button--google:hover {
+  background: #f8f7ff;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--muted, #6b6785);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(31, 29, 43, 0.12);
+}
+
+.auth-forgot {
+  align-self: center;
+  font-size: 0.9rem;
+}
+
 /* ---------- Cards ---------- */
 .card {
   background: var(--surface);
