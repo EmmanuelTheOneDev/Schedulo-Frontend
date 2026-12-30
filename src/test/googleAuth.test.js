@@ -32,10 +32,13 @@ describe('requestGoogleCode', () => {
       capturedConfig.callback({ code: 'auth-code-1', scope: 'openid email profile' })
     })
 
-    const code = await requestGoogleCode()
+    const pending = requestGoogleCode()
+    // The popup must be requested inside the click gesture when GIS is already loaded.
+    expect(requestCode).toHaveBeenCalledTimes(1)
+
+    const code = await pending
 
     expect(code).toBe('auth-code-1')
-    expect(requestCode).toHaveBeenCalledTimes(1)
     expect(capturedConfig).toEqual(
       expect.objectContaining({
         client_id: CLIENT_ID,

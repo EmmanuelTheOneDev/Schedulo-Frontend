@@ -44,12 +44,7 @@ function loadGis() {
   return pending
 }
 
-export async function requestGoogleCode() {
-  if (!CLIENT_ID) {
-    throw new Error('Google Sign-In is not configured')
-  }
-  await loadGis()
-
+function openGooglePopup() {
   return new Promise((resolve, reject) => {
     const client = window.google.accounts.oauth2.initCodeClient({
       client_id: CLIENT_ID,
@@ -78,4 +73,16 @@ export async function requestGoogleCode() {
     })
     client.requestCode()
   })
+}
+
+export function requestGoogleCode() {
+  if (!CLIENT_ID) {
+    return Promise.reject(new Error('Google Sign-In is not configured'))
+  }
+  // When the GIS script is already loaded (it is included in index.html), requestCode()
+  // runs synchronously inside the click gesture, so browsers do not treat the popup as blocked.
+  if (gisReady()) {
+    return openGooglePopup()
+  }
+  return loadGis().then(openGooglePopup)
 }
